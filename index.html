@@ -199,8 +199,42 @@ footer .ph{border:1px dashed var(--line);border-radius:6px;padding:8px 10px;font
 }
 @media (max-width:480px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .acts{flex-direction:column}.card .body{padding:10px}}
 @media (prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s}.card:hover{box-shadow:0 6px 20px rgba(0,0,0,.08)}}
+
+.hol-bar{background:var(--pine);color:var(--surface);font-size:.92rem;line-height:1.4}
+.hol-bar .wrap{display:flex;align-items:center;gap:12px;padding-block:6px}
+.hol-bar svg{width:18px;height:18px;flex:none;fill:var(--accent)}
+.hol-bar p{margin:0;flex:1;padding-block:4px}
+.hol-bar .sep{opacity:.55;margin:0 8px}
+.hol-bar .x{flex:none;width:44px;height:44px;margin-right:-12px;border:0;background:none;color:inherit;font-size:24px;line-height:1;cursor:pointer;border-radius:8px}
+.hol-bar .x:hover{background:rgba(255,255,255,.12)}
+
+.hol-wrap{padding-block:16px 4px}
+.hol-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.hol-head{display:flex;align-items:center;gap:10px}
+.hol-head svg{width:20px;height:20px;fill:var(--accent);flex:none}
+.hol-head h2{font-size:1.15rem}
+.hol-list{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hol-list li{border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.hol-list .off{background:var(--sunk)}
+.hol-list .on{background:var(--pine-soft)}
+.hol-list .d{font:600 1.2rem var(--f-display);grid-column:1/-1}
+.hol-list .t{justify-self:start;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;border-radius:999px;padding:3px 10px}
+.hol-list .off .t{background:var(--accent);color:var(--accent-ink)}
+.hol-list .on .t{background:var(--pine);color:var(--surface)}
+.hol-list .n{color:var(--muted);font-size:.88rem;justify-self:end}
+.hol-list .on .n{color:var(--pine);font-weight:600}
+.hol-foot{margin:14px 0 0;color:var(--muted);font-size:.92rem}
+.hol-foot b{color:var(--ink)}
+@media (max-width:720px){.hol-list{grid-template-columns:1fr}}
 </style>
 
+<div class="hol-bar" id="holBar" hidden>
+  <div class="wrap">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4H23l-6.8 5 2.6 8.4L12 17.8 5.2 22.8l2.6-8.4L1 9.4h8.4z"/></svg>
+    <p><b>Графік на свята:</b> 24–27.12 вихідні<span class="sep">·</span>28–31.12 працюємо, 31.12 до обіду<span class="sep">·</span>31.12–10.01 вихідні<span class="sep">·</span>з 11.01 у звичному темпі</p>
+    <button class="x" type="button" id="holX" aria-label="Закрити оголошення">×</button>
+  </div>
+</div>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#all"><i></i>PROFriz</a>
@@ -227,6 +261,17 @@ footer .ph{border:1px dashed var(--line);border-radius:6px;padding:8px 10px;font
   </div>
 </section>
 
+<div class="wrap hol-wrap" id="holCard" hidden>
+  <section class="hol-card" aria-labelledby="holT">
+    <div class="hol-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4H23l-6.8 5 2.6 8.4L12 17.8 5.2 22.8l2.6-8.4L1 9.4h8.4z"/></svg><h2 id="holT">Графік роботи на Різдвʼяні Свята</h2></div>
+    <ol class="hol-list">
+      <li class="off"><span class="d">24.12 – 27.12</span><span class="t">Вихідні</span><span class="n">чт – нд</span></li>
+      <li class="on"><span class="d">28.12 – 31.12</span><span class="t">Працюємо</span><span class="n">31.12 — до обіду</span></li>
+      <li class="off"><span class="d">31.12 – 10.01</span><span class="t">Вихідні</span><span class="n">з обіду 31.12</span></li>
+    </ol>
+    <p class="hol-foot">З <b>11.01</b> працюємо у звичному темпі. Онлайн-замовлення через GibLab і Telegram-бот приймаємо 24/7.</p>
+  </section>
+</div>
 <div class="wrap"><div class="cats" id="cats" role="group" aria-label="Категорії"></div></div>
 
 <div class="wrap">
@@ -641,12 +686,24 @@ update();
 (function () {
   const el = document.getElementById("openNow"); if (!el) return;
   try {
-    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Kyiv", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Kyiv", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
     const g = t => (parts.find(p => p.type === t) || {}).value;
     const wd = g("weekday"), mins = Number(g("hour")) * 60 + Number(g("minute"));
-    const open = !["Sat", "Sun"].includes(wd) && mins >= 540 && mins < 1080;
+    let open = !["Sat", "Sun"].includes(wd) && mins >= 540 && mins < 1080;
+    // святковий графік 2026/27
+    const ymd = g("year") + "-" + g("month") + "-" + g("day");
+    if (/^2026-12-2[4-7]$/.test(ymd) || /^2027-01-(0[1-9]|10)$/.test(ymd)) open = false;
+    if (ymd === "2026-12-31") open = mins >= 540 && mins < 780;
     el.textContent = open ? "зараз відчинено" : "зараз зачинено"; el.className = "open-now " + (open ? "on" : "offn");
   } catch (e) { el.remove(); }
 })();
 })();
+</script>
+<script>
+(function(){const HOL_END=new Date("2027-01-11T00:00:00+02:00");const holOn=()=>Date.now()<HOL_END;const b=document.getElementById("holBar");let gone=false;try{gone=localStorage.getItem("hol26")==="x"}catch(e){}
+if(holOn()&&!gone)b.hidden=false;
+document.getElementById("holX").onclick=()=>{b.hidden=true;try{localStorage.setItem("hol26","x")}catch(e){}};})();
+</script>
+<script>
+(function(){const HOL_END=new Date("2027-01-11T00:00:00+02:00");const holOn=()=>Date.now()<HOL_END;if(holOn())document.getElementById("holCard").hidden=false;})();
 </script>
